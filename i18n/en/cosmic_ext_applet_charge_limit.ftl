@@ -1,0 +1,13 @@
+battery-health = Battery Health
+checking = Checking UPower…
+preserve-health = Preserve battery health
+limit-on-desc = Charging stops at { $end }% and resumes below { $start }%.
+limit-on-desc-end = Charging stops at { $end }%.
+limit-on-desc-generic = Charging is limited to extend battery lifespan.
+limit-off-desc = Uses all battery capacity. Degrades battery health more quickly.
+service-missing = UPower is not running on this system.
+no-battery = No battery was detected.
+unsupported = This battery does not allow the system to limit its charge.
+error-not-authorized = You are not allowed to change the charge limit.
+error-generic = Could not change the charge limit: { $error }
+power-settings = Power & Battery settings…

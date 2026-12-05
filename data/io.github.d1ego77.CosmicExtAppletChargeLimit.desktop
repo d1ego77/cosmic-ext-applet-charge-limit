@@ -1,0 +1,16 @@
+[Desktop Entry]
+Name=Charge Limit
+Name[es]=Límite de carga
+Comment=Limit battery charging through UPower to extend its lifespan
+Comment[es]=Limita la carga de la batería mediante UPower para alargar su vida útil
+Type=Application
+Exec=cosmic-ext-applet-charge-limit
+Terminal=false
+Categories=COSMIC;
+Keywords=COSMIC;Applet;Battery;UPower;Charge;Limit;Health;
+Icon=io.github.d1ego77.CosmicExtAppletChargeLimit-symbolic
+StartupNotify=true
+NoDisplay=true
+X-CosmicApplet=true
+X-CosmicHoverPopup=Auto
+X-HostWaylandDisplay=true

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.d1ego77.CosmicExtAppletChargeLimit</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Charge Limit</name>
+  <name xml:lang="es">Límite de carga</name>
+  <summary>Toggle the UPower battery charge limit from the COSMIC panel</summary>
+  <summary xml:lang="es">Activa o desactiva el límite de carga de UPower desde el panel de COSMIC</summary>
+  <description>
+    <p>
+      A COSMIC panel applet that turns the battery charge limit ("Preserve battery health")
+      on or off through UPower, the same switch GNOME Settings offers. It only shows the
+      control when UPower and the laptop's kernel driver support it.
+    </p>
+  </description>
+  <url type="homepage">https://github.com/d1ego77/cosmic-ext-applet-charge-limit</url>
+  <content_rating type="oars-1.1"/>
+  <developer id="io.github.d1ego77"><name>d1ego77</name></developer>
+  <launchable type="desktop-id">io.github.d1ego77.CosmicExtAppletChargeLimit.desktop</launchable>
+  <icon type="stock">io.github.d1ego77.CosmicExtAppletChargeLimit-symbolic</icon>
+  <categories><category>COSMIC</category></categories>
+  <keywords><keyword>COSMIC</keyword><keyword>Applet</keyword><keyword>UPower</keyword><keyword>Battery</keyword></keywords>
+  <provides><binary>cosmic-ext-applet-charge-limit</binary></provides>
+  <requires><display_length compare="ge">360</display_length></requires>
+  <releases><release version="0.1.0" date="2026-12-05"/></releases>
+</component>

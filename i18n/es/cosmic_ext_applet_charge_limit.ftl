@@ -1,0 +1,13 @@
+battery-health = Salud de la batería
+checking = Consultando UPower…
+preserve-health = Preservar la salud de la batería
+limit-on-desc = La carga se detiene al { $end }% y se reanuda por debajo del { $start }%.
+limit-on-desc-end = La carga se detiene al { $end }%.
+limit-on-desc-generic = La carga se limita para alargar la vida útil de la batería.
+limit-off-desc = Usa toda la capacidad de la batería. Degrada su salud más rápido.
+service-missing = UPower no se está ejecutando en este sistema.
+no-battery = No se detectó ninguna batería.
+unsupported = Esta batería no permite que el sistema limite su carga.
+error-not-authorized = No tienes permiso para cambiar el límite de carga.
+error-generic = No se pudo cambiar el límite de carga: { $error }
+power-settings = Configuración de energía y batería…
