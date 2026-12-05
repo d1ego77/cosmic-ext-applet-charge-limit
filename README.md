@@ -3,6 +3,8 @@
 Applet para el panel de **COSMIC** que activa o desactiva el **límite de carga de la batería** de UPower
 ("Preservar la salud de la batería"). Es el mismo interruptor que tiene GNOME Settings desde GNOME 48 en Fedora.
 
+![Popup del applet: interruptor "Preserve battery health" con su descripción y acceso a la configuración de energía](docs/screenshot.png)
+
 - Si UPower o la laptop no lo soportan, el applet lo indica y no muestra el interruptor.
 - Reacciona en vivo a cambios hechos desde fuera (GNOME, `busctl`, otro applet), a baterías que aparecen o
   desaparecen, y a reinicios del servicio UPower.
