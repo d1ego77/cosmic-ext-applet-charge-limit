@@ -1,103 +1,128 @@
 # cosmic-ext-applet-charge-limit
 
-Applet para el panel de **COSMIC** que activa o desactiva el **límite de carga de la batería** de UPower
-("Preservar la salud de la batería"). Es el mismo interruptor que tiene GNOME Settings desde GNOME 48 en Fedora.
+A **COSMIC** panel applet that turns UPower's **battery charge limit** on or off ("Preserve battery health").
+It is the same switch GNOME Settings has offered since GNOME 48.
 
-![Popup del applet: interruptor "Preserve battery health" con su descripción y acceso a la configuración de energía](docs/screenshot.png)
+![The applet popup: a "Preserve battery health" switch with its description and a link to the power settings](docs/screenshot.png)
 
-- Si UPower o la laptop no lo soportan, el applet lo indica y no muestra el interruptor.
-- Reacciona en vivo a cambios hechos desde fuera (GNOME, `busctl`, otro applet), a baterías que aparecen o
-  desaparecen, y a reinicios del servicio UPower.
-- No necesita root. UPower lo protege con la acción polkit `org.freedesktop.UPower.enable-charging-limit`,
-  que se permite por defecto en la sesión local activa.
-- Interfaz en inglés y español (Fluent), según el idioma del escritorio.
+COSMIC's built-in battery applet can only limit charging through `system76-power`, so on most laptops and
+distributions the option never appears. This applet talks to UPower directly. It works on any distribution with
+a recent UPower and a laptop whose kernel driver supports charge thresholds.
 
-## Cómo lo hace GNOME y cómo lo hace este applet
+- If UPower or the laptop does not support a charge limit, the applet says so and hides the switch.
+- It updates live when the limit is changed elsewhere (GNOME, `busctl`, another applet), when a battery appears
+  or disappears, and when the UPower service restarts.
+- It does not need root. UPower guards the call with the polkit action
+  `org.freedesktop.UPower.enable-charging-limit`, which active local sessions are allowed by default.
+- The interface is available in English and Spanish (Fluent) and follows the desktop language.
+
+## How GNOME does it, and how this applet does it
 
 GNOME (`gnome-control-center/panels/power/cc-power-panel.c`):
 
-1. Recorre los dispositivos de UPower y se queda con los de tipo `Battery` que tienen `PowerSupply = true`.
-2. Muestra la sección "Carga de la batería" si **alguna** batería tiene `ChargeThresholdSupported = true`.
-   La opción aparece activada si **alguna** tiene `ChargeThresholdEnabled = true`.
-3. Al cambiarla, llama a `org.freedesktop.UPower.Device.EnableChargeThreshold(b)` en **cada** batería compatible.
+1. Goes through the UPower devices and keeps those of type `Battery` with `PowerSupply = true`.
+2. Shows the "Battery Charging" section if **any** battery has `ChargeThresholdSupported = true`. The option
+   is on if **any** battery has `ChargeThresholdEnabled = true`.
+3. When the option changes, calls `org.freedesktop.UPower.Device.EnableChargeThreshold(b)` on **every**
+   supported battery.
 
-Este applet sigue exactamente esas reglas (`src/upower/model.rs` y `src/upower/mod.rs`). Muestra además los
-porcentajes de inicio y fin que expone UPower (`ChargeStartThreshold` / `ChargeEndThreshold`).
+This applet follows exactly the same rules (`src/upower/model.rs` and `src/upower/mod.rs`). It also shows the
+start and end percentages that UPower reports (`ChargeStartThreshold` / `ChargeEndThreshold`).
 
-> UPower no permite elegir el porcentaje por D-Bus, solo activar o desactivar el límite. Los valores los decide
-> el sistema (hwdb/udev o el valor por defecto de UPower; en un ThinkPad suelen ser 75 % y 80 %).
+> UPower does not let you choose the percentage over D-Bus; it can only turn the limit on or off. The system sets
+> the values (through hwdb/udev, or UPower's defaults; on a ThinkPad they are usually 75% and 80%).
 
-## Requisitos
+## Requirements
 
-| Componente | Versión |
+| Component | Version |
 |---|---|
-| COSMIC (panel) | Epoch 1 o posterior |
-| UPower | ≥ 1.90.5 (API de umbrales de carga) |
-| Kernel | Un driver que exponga `charge_control_end_threshold` (ThinkPad, ASUS, Dell, Huawei, LG, MSI, Framework, System76…) |
-| Rust | ≥ 1.93 (lo exige `libcosmic`) |
+| COSMIC (panel) | Epoch 1 or later |
+| UPower | ≥ 1.90.5 (charge threshold API) |
+| Kernel | A driver that exposes `charge_control_end_threshold` (ThinkPad, ASUS, Dell, Huawei, LG, MSI, Framework, System76…) |
+| Rust | ≥ 1.93 (required by `libcosmic`) |
 
-Dependencias de compilación en Fedora: `sudo dnf install just libxkbcommon-devel wayland-devel`.
-
-Para comprobar si tu equipo lo soporta:
+To check whether your laptop is supported:
 
 ```sh
 upower -i $(upower -e | grep -m1 battery) | grep charge-
 ```
 
-## Compilar e instalar
+Look for `charge-threshold-supported: yes`.
+
+### Build dependencies
+
+Fedora:
 
 ```sh
-just                          # build release
-sudo just install             # instala en /usr
-# o, sin root:
+sudo dnf install just libxkbcommon-devel wayland-devel
+```
+
+Debian, Ubuntu or Pop!_OS:
+
+```sh
+sudo apt install just libxkbcommon-dev libwayland-dev pkg-config
+```
+
+Install Rust with [rustup](https://rustup.rs), because distribution packages are usually too old.
+
+## Build and install
+
+```sh
+git clone https://github.com/d1ego77/cosmic-ext-applet-charge-limit
+cd cosmic-ext-applet-charge-limit
+just                               # release build
+sudo just install                  # installs into /usr
+# or, without root (needs ~/.local/bin in the session PATH):
 just prefix=$HOME/.local install
 ```
 
-Luego, en **Configuración → Escritorio → Panel → Configurar applets**, añade **"Límite de carga"**.
+Then open **Settings → Desktop → Panel → Configure panel applets** and add **Charge Limit**.
 
-Desinstalar: `sudo just uninstall` (o con el mismo `prefix` que usaste para instalar).
+To uninstall, run `sudo just uninstall`, or pass the same `prefix` you installed with.
 
-## Desarrollo
+The first build takes a few minutes because `libcosmic` is a large dependency.
+
+## Development
 
 ```sh
-just check      # rustfmt --check + clippy pedantic (-D warnings) + tests
-just run        # ejecuta el applet fuera del panel con logs de debug
+just check      # rustfmt --check + clippy pedantic (-D warnings) + unit tests
+just run        # run the applet outside the panel, with debug logs
 
-# Tests contra el UPower real del equipo. Cambian el límite de carga y luego lo restauran:
+# Tests against the machine's real UPower. They change the charge limit and then restore it:
 cargo test -- --ignored --test-threads=1
 ```
 
-### Estructura
+### Layout
 
 ```
 src/
-├── main.rs            # tracing, i18n y arranque del applet
-├── app.rs             # cosmic::Application: icono del panel, popup y mensajes
-├── localize.rs        # Fluent (i18n-embed) + macro fl!
+├── main.rs            # tracing, i18n and applet startup
+├── app.rs             # cosmic::Application: panel icon, popup and messages
+├── localize.rs        # Fluent (i18n-embed) + fl! macro
 └── upower/
-    ├── mod.rs         # Client (lectura y escritura) y watch(): stream de cambios por D-Bus
-    ├── model.rs       # lógica pura y sus tests unitarios
-    └── proxy.rs       # proxies zbus de org.freedesktop.UPower(.Device)
-data/                  # .desktop del applet, metainfo e iconos simbólicos
-i18n/{en,es}/          # traducciones
+    ├── mod.rs         # Client (read and write) and watch(): D-Bus change stream
+    ├── model.rs       # pure logic and its unit tests
+    └── proxy.rs       # zbus proxies for org.freedesktop.UPower(.Device)
+data/                  # applet .desktop entry, metainfo and symbolic icons
+i18n/{en,es}/          # translations
 ```
 
-Decisiones:
+### Design notes
 
-- **Proxies zbus propios** en lugar de `upower_dbus` / `upower-zbus`. En `pop-os/dbus-settings-bindings`,
-  `EnableChargeThreshold` está declarado como señal en vez de método, y además solo necesitamos 1 método y
-  6 propiedades.
-- **Las propiedades se leen con una sola llamada `GetAll` por dispositivo.** En un UPower antiguo, si faltan las
-  propiedades `ChargeThreshold*`, el applet entiende "no soportado" en lugar de fallar.
-- **Las señales se filtran:** UPower emite `PropertiesChanged` cada pocos segundos (porcentaje, energía…).
-  Solo se vuelve a consultar el estado si cambia una propiedad `Charge*`, `Type`, `PowerSupply` o `IsPresent`.
-- **La interfaz responde al instante:** el interruptor cambia en cuanto lo pulsas y se bloquea hasta que llega la
-  respuesta. Si falla (por ejemplo, polkit lo deniega), muestra el error y vuelve al estado real.
+- **Own zbus proxies** instead of `upower_dbus` / `upower-zbus`. In `pop-os/dbus-settings-bindings`,
+  `EnableChargeThreshold` is declared as a signal instead of a method, and the applet needs only one method and
+  six properties.
+- **One `GetAll` call per device.** On an older UPower that lacks the `ChargeThreshold*` properties, the applet
+  reports "not supported" instead of failing.
+- **Filtered signals.** UPower emits `PropertiesChanged` every few seconds (percentage, energy…). The applet only
+  reads the state again when a `Charge*`, `Type`, `PowerSupply` or `IsPresent` property changes.
+- **Immediate feedback.** The switch flips as soon as you click it and stays locked until UPower answers. If the
+  call fails (for example, polkit denies it), the applet shows the error and goes back to the real state.
 
-## Identificador de la aplicación
+## Application ID
 
-App ID: `io.github.d1ego77.CosmicExtAppletChargeLimit`. Repositorio: <https://github.com/d1ego77/cosmic-ext-applet-charge-limit>.
+`io.github.d1ego77.CosmicExtAppletChargeLimit`
 
-## Licencia
+## License
 
-GPL-3.0-only, la misma que `cosmic-applets`.
+GPL-3.0-only, the same as `cosmic-applets`.
