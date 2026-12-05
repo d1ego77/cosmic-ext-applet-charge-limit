@@ -18,7 +18,7 @@
   <content_rating type="oars-1.1"/>
   <developer id="io.github.d1ego77"><name>d1ego77</name></developer>
   <launchable type="desktop-id">io.github.d1ego77.CosmicExtAppletChargeLimit.desktop</launchable>
-  <icon type="stock">io.github.d1ego77.CosmicExtAppletChargeLimit-symbolic</icon>
+  <icon type="stock">io.github.d1ego77.CosmicExtAppletChargeLimit</icon>
   <categories><category>COSMIC</category></categories>
   <keywords><keyword>COSMIC</keyword><keyword>Applet</keyword><keyword>UPower</keyword><keyword>Battery</keyword></keywords>
   <provides><binary>cosmic-ext-applet-charge-limit</binary></provides>

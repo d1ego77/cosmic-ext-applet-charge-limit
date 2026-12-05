@@ -34,6 +34,7 @@ install:
     install -Dm0755 {{ targetdir }}/release/{{ name }} {{ bin-dst }}
     install -Dm0644 data/{{ appid }}.desktop {{ desktop-dst }}
     install -Dm0644 data/{{ appid }}.metainfo.xml {{ metainfo-dst }}
+    install -Dm0644 data/icons/scalable/apps/{{ appid }}.svg {{ icons-dst }}/apps/{{ appid }}.svg
     install -Dm0644 data/icons/scalable/apps/{{ appid }}-symbolic.svg {{ icons-dst }}/apps/{{ appid }}-symbolic.svg
     install -Dm0644 data/icons/scalable/status/{{ appid }}-on-symbolic.svg {{ icons-dst }}/status/{{ appid }}-on-symbolic.svg
     install -Dm0644 data/icons/scalable/status/{{ appid }}-off-symbolic.svg {{ icons-dst }}/status/{{ appid }}-off-symbolic.svg
@@ -41,7 +42,7 @@ install:
 # Remove everything `install` put in place
 uninstall:
     rm -f {{ bin-dst }} {{ desktop-dst }} {{ metainfo-dst }}
-    rm -f {{ icons-dst }}/apps/{{ appid }}-symbolic.svg
+    rm -f {{ icons-dst }}/apps/{{ appid }}.svg {{ icons-dst }}/apps/{{ appid }}-symbolic.svg
     rm -f {{ icons-dst }}/status/{{ appid }}-on-symbolic.svg {{ icons-dst }}/status/{{ appid }}-off-symbolic.svg
 
 clean:
